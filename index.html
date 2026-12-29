@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>城大今天吃什么</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      button { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f7f5ef;
+        --surface: #ffffff;
+        --ink: #2b2926;
+        --ink-2: #8a8478;
+        --line: #e9e4d8;
+        --brand: #7a1f2b;
+        --brand-solid: #7a1f2b;
+        --accent: #e8a33d;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #171512;
+          --surface: #221f1b;
+          --ink: #f2efe9;
+          --ink-2: #a79e90;
+          --line: #35302a;
+          --brand: #d98a94;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans SC", "Noto Sans TC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+        line-height: 1.5;
+      }
+      [hidden] { display: none !important; }
+
+      /* 第一页 */
+      .home {
+        max-width: 560px; margin: 0 auto;
+        min-height: 100dvh;
+        display: flex; flex-direction: column; align-items: center;
+        padding: 72px 24px calc(28px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        text-align: center;
+      }
+      .home h1 { font-size: 34px; font-weight: 900; line-height: 1.4; margin: 0; }
+      .lang { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 36px; }
+      .lang button {
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        font: inherit; font-size: 15px; font-weight: 700;
+        padding: 10px clamp(8px, 4vw, 22px); border-radius: 999px; cursor: pointer;
+      }
+      .lang button:active { transform: translateY(1px); }
+      .lang button[aria-pressed="true"] {
+        color: var(--brand); border-color: currentColor;
+        box-shadow: inset 0 0 0 1px currentColor;
+      }
+      .next-btn {
+        margin: auto 0; width: 64px; min-height: 64px; border-radius: 50%;
+        display: grid; place-items: center; cursor: pointer;
+        background: var(--surface); color: var(--brand); border: 2px solid currentColor;
+      }
+      .next-btn:active { transform: translateX(3px); }
+      .pick-btn {
+        margin-top: 0; width: 100%; max-width: 420px;
+        border: 0; background: var(--brand-solid); color: #fff;
+        font: inherit; font-size: 17px; font-weight: 900;
+        padding: 16px 24px; border-radius: 999px; cursor: pointer;
+      }
+      .pick-btn:active { transform: translateY(1px); }
+
+      /* 第二页起：餐厅介绍 */
+      .canteens { max-width: 760px; margin: 0 auto; padding: 20px 20px 48px; }
+      .back-btn {
+        border: 0; background: transparent; color: var(--ink-2);
+        font: inherit; font-size: 15px; font-weight: 700;
+        padding: 6px 2px; cursor: pointer;
+      }
+      .pick-result {
+        margin: 14px 0 0; font-size: 17px; font-weight: 900; color: var(--brand);
+        text-align: center;
+      }
+      .group { margin-top: 34px; }
+      .group:first-of-type { margin-top: 22px; }
+      .group h2 { margin: 0 0 14px; font-size: 22px; font-weight: 900; }
+      .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(6px, 2vw, 12px); }
+      .tile {
+        position: relative; aspect-ratio: 1; min-width: 0;
+        display: flex; align-items: center; justify-content: center;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+        padding: 21px 4px 5px; text-align: center; overflow-wrap: anywhere;
+        font-size: clamp(13px, 4vw, 17px); font-weight: 700; line-height: 1.3;
+      }
+      :lang(en).tile { font-size: clamp(11px, 3.3vw, 17px); }
+      .letter {
+        position: absolute; top: 4px; right: 9px;
+        font: bold 13px/1.2 system-ui, sans-serif; color: var(--brand);
+      }
+      .tile.placeholder {
+        border-style: dashed; color: var(--ink-2); font-weight: 500;
+      }
+      .tile.picked { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+      @keyframes pop { 0% { transform: scale(0.97); } 55% { transform: scale(1.03); } 100% { transform: scale(1); } }
+      .tile.picked { animation: pop 0.3s ease-out; }
+      @media (prefers-reduced-motion: reduce) { .tile.picked { animation: none; } }
+    </style>
+  </head>
+  <body>
+    <!-- 第一页：欢迎语 + 三种语言 + 最下面随机选一家 -->
+    <section class="home" id="home">
+      <h1 id="title"></h1>
+      <div class="lang" role="group" aria-label="语言 / 語言 / Language">
+        <button type="button" data-lang="hant">繁體中文</button>
+        <button type="button" data-lang="hans">简体中文</button>
+        <button type="button" data-lang="en">English</button>
+      </div>
+      <button class="next-btn" id="nextBtn" type="button">
+        <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M4 16h24M17 5l11 11-11 11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <button class="pick-btn" id="pickBtn" type="button"></button>
+    </section>
+
+    <!-- 第二页起：AC1 / AC2 / AC3 档口方块 -->
+    <section class="canteens" id="canteens" hidden>
+      <button class="back-btn" id="backBtn" type="button"></button>
+      <p class="pick-result" id="pickResult" aria-live="polite" hidden></p>
+      <main id="list"></main>
+    </section>
+
+    <script>
+      // 每间食堂先假设八个档口；null 为占位符，待补充真实档口名。
+      var CANTEENS = [
+        { id: "AC1", stalls: [
+          { hans: "明炉烧味", hant: "明爐燒味", en: "Roast Meats" },
+          { hans: "泰惹味", hant: "泰惹味", en: "Thai Flavours" },
+          { hans: "酸辣米粉", hant: "酸辣米粉", en: "Hot & Sour Rice Noodles" },
+          { hans: "地道台点", hant: "地道台點", en: "Taiwanese Bites" },
+          null, null, null, null
+        ] },
+        { id: "AC2", stalls: [
+          { hans: "海南鸡饭", hant: "海南雞飯", en: "Hainanese Chicken Rice" },
+          { hans: "泰式猪颈肉饭", hant: "泰式豬頸肉飯", en: "Thai Pork Neck Rice" },
+          { hans: "川味麻辣烫", hant: "川味麻辣燙", en: "Sichuan Malatang" },
+          { hans: "日式定食 · 拉面", hant: "日式定食 · 拉麵", en: "Japanese Set Meals · Ramen" },
+          { hans: "脆炸鱼柳包", hant: "脆炸魚柳包", en: "Crispy Fish Fillet Bun" },
+          { hans: "自选沙拉", hant: "自選沙律", en: "Salad Bar" },
+          null, null
+        ] },
+        { id: "AC3", stalls: [
+          { hans: "牛肉汉堡", hant: "牛肉漢堡", en: "Beef Burger" },
+          { hans: "滑蛋照烧鸡扒饭", hant: "滑蛋照燒雞扒飯", en: "Teriyaki Chicken & Egg Rice" },
+          { hans: "意粉 · Pizza · 牛角包", hant: "意粉 · Pizza · 牛角包", en: "Pasta · Pizza · Croissants" },
+          null, null, null, null, null
+        ] }
+      ];
+      var TEXT = {
+        hans: {
+          next: "下一页",
+          title: "欢迎来到<br>城大今天吃什么！",
+          pick: "随机帮我选一家",
+          pickedPrefix: "就吃这家：",
+          back: "← 返回",
+          placeholder: function (n) { return "档口" + "一二三四五六七八"[n] + "（待补充）"; }
+        },
+        hant: {
+          next: "下一頁",
+          title: "歡迎來到<br>城大今天吃什麼！",
+          pick: "隨機幫我選一家",
+          pickedPrefix: "就吃這家：",
+          back: "← 返回",
+          placeholder: function (n) { return "檔口" + "一二三四五六七八"[n] + "（待補充）"; }
+        },
+        en: {
+          next: "Next page",
+          title: "Welcome to<br>What to Eat at CityU Today!",
+          pick: "Pick one for me",
+          pickedPrefix: "Let's eat here: ",
+          back: "← Back",
+          placeholder: function (n) { return "Stall " + (n + 1) + " (TBC)"; }
+        }
+      };
+      var lang = "hans";
+      var picked = null; // { canteen: "AC1", index: 0 }
+
+      function renderHome() {
+        var t = TEXT[lang];
+        document.documentElement.lang = lang === "hant" ? "zh-Hant" : lang === "en" ? "en" : "zh-Hans";
+        document.title = t.title.split("<br>")[1];
+        document.getElementById("nextBtn").setAttribute("aria-label", t.next);
+        document.querySelectorAll(".lang button").forEach(function (btn) {
+          btn.setAttribute("aria-pressed", btn.dataset.lang === lang);
+        });
+        document.getElementById("title").innerHTML = t.title;
+        document.getElementById("pickBtn").textContent = t.pick;
+      }
+
+      function renderCanteens() {
+        var t = TEXT[lang];
+        document.getElementById("backBtn").textContent = t.back;
+        var result = document.getElementById("pickResult");
+        if (picked) {
+          var stall = null;
+          CANTEENS.forEach(function (c) { if (c.id === picked.canteen) stall = c.stalls[picked.index]; });
+          result.textContent = t.pickedPrefix + picked.canteen + " · " + stall[lang];
+          result.hidden = false;
+        } else {
+          result.hidden = true;
+        }
+        var list = document.getElementById("list");
+        list.innerHTML = "";
+        CANTEENS.forEach(function (c) {
+          var group = document.createElement("section");
+          group.className = "group";
+          var head = document.createElement("h2");
+          head.textContent = c.id;
+          group.appendChild(head);
+          var tiles = document.createElement("div");
+          tiles.className = "tiles";
+          c.stalls.forEach(function (s, i) {
+            var tile = document.createElement("div");
+            var isPicked = picked && picked.canteen === c.id && picked.index === i;
+            tile.className = "tile" + (s ? "" : " placeholder") + (isPicked ? " picked" : "");
+            tile.textContent = s ? s[lang] : t.placeholder(i);
+            var letter = document.createElement("span");
+            letter.className = "letter";
+            letter.textContent = String.fromCharCode(65 + i);
+            tile.prepend(letter);
+            tiles.appendChild(tile);
+          });
+          group.appendChild(tiles);
+          list.appendChild(group);
+        });
+      }
+
+      function showCanteens(scrollToPicked) {
+        document.getElementById("home").hidden = true;
+        document.getElementById("canteens").hidden = false;
+        renderCanteens();
+        if (scrollToPicked) {
+          var el = document.querySelector(".tile.picked");
+          if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+        }
+        window.scrollTo(0, 0);
+      }
+
+      document.querySelectorAll(".lang button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          lang = btn.getAttribute("data-lang");
+          picked = null;
+          renderHome();
+        });
+      });
+
+      document.getElementById("nextBtn").addEventListener("click", function () {
+        picked = null;
+        showCanteens(false);
+      });
+
+      document.getElementById("backBtn").addEventListener("click", function () {
+        document.getElementById("canteens").hidden = true;
+        document.getElementById("home").hidden = false;
+        window.scrollTo(0, 0);
+      });
+
+      document.getElementById("pickBtn").addEventListener("click", function () {
+        var pool = [];
+        CANTEENS.forEach(function (c) {
+          c.stalls.forEach(function (s, i) {
+            if (s) pool.push({ canteen: c.id, index: i });
+          });
+        });
+        var candidates = pool.length > 1 && picked
+          ? pool.filter(function (p) { return !(p.canteen === picked.canteen && p.index === picked.index); })
+          : pool;
+        picked = candidates[Math.floor(Math.random() * candidates.length)];
+        showCanteens(true);
+      });
+
+      renderHome();
+    </script>
+  </body>
+</html>
