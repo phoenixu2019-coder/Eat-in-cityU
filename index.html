@@ -108,23 +108,20 @@
         font: bold 13px/1.2 system-ui, sans-serif; color: var(--brand);
       }
       .tile.stall {
-        overflow: hidden; isolation: isolate; align-items: flex-end;
-        padding: 0; background: #fff; color: #fff; border: 0;
+        overflow: hidden; isolation: isolate;
+        padding: 0 4px; background: #fff; color: #211815; border: 0;
+        text-shadow: 0 1px 3px #fff, 0 0 6px #fffd;
       }
       .stall::before {
         content: ""; position: absolute; inset: 0; z-index: -1;
         background: var(--sign) var(--photo, none) center / cover no-repeat;
-        opacity: .75;
+        opacity: .5;
       }
       .stall .caption {
-        width: 100%; padding: 22px 4px 10px; text-wrap: balance;
-        background: linear-gradient(transparent, #130d0bcc 55%, #130d0be6);
-        text-shadow: 0 1px 3px #000;
+        text-wrap: balance; font-weight: 900;
       }
       .stall .letter {
-        top: 6px; right: 6px; border-radius: 50%;
-        width: 23px; line-height: 23px; background: white;
-        color: var(--brand-solid); box-shadow: 0 1px 5px #0002;
+        top: 6px; color: var(--brand-solid);
       }
       .tile.placeholder {
         border-style: dashed; color: var(--ink-2); font-weight: 500;
