@@ -107,6 +107,25 @@
         position: absolute; top: 4px; right: 9px;
         font: bold 13px/1.2 system-ui, sans-serif; color: var(--brand);
       }
+      .tile.stall {
+        overflow: hidden; isolation: isolate; align-items: flex-end;
+        padding: 0; background: #fff; color: #fff; border: 0;
+      }
+      .stall::before {
+        content: ""; position: absolute; inset: 0; z-index: -1;
+        background: var(--sign) var(--photo, none) center / cover no-repeat;
+        opacity: .75;
+      }
+      .stall .caption {
+        width: 100%; padding: 22px 4px 10px; text-wrap: balance;
+        background: linear-gradient(transparent, #130d0bcc 55%, #130d0be6);
+        text-shadow: 0 1px 3px #000;
+      }
+      .stall .letter {
+        top: 6px; right: 6px; border-radius: 50%;
+        width: 23px; line-height: 23px; background: white;
+        color: var(--brand-solid); box-shadow: 0 1px 5px #0002;
+      }
       .tile.placeholder {
         border-style: dashed; color: var(--ink-2); font-weight: 500;
       }
@@ -141,14 +160,17 @@
     </section>
 
     <script>
-      // 每间食堂先假设八个档口；null 为占位符，待补充真实档口名。
+      // AC1 编号按现场招牌固定，其他食堂的 null 保留为待补充档口。
       var CANTEENS = [
-        { id: "AC1", stalls: [
-          { hans: "明炉烧味", hant: "明爐燒味", en: "Roast Meats" },
-          { hans: "泰惹味", hant: "泰惹味", en: "Thai Flavours" },
-          { hans: "酸辣米粉", hant: "酸辣米粉", en: "Hot & Sour Rice Noodles" },
-          { hans: "地道台点", hant: "地道台點", en: "Taiwanese Bites" },
-          null, null, null, null
+        { id: "AC1", name: { hans: "城大食坊", hant: "城大食坊", en: "City Express" }, stalls: [
+          { code: "A", hans: "面点", hant: "麵點", en: "Noodle Spot", color: "#cb3525" },
+          { code: "B", hans: "地道台点", hant: "地道台點", en: "Taiwan Spot", color: "#ed9e16" },
+          { code: "C", hans: "健康素点", hant: "健康素點", en: "Healthy Veggie", color: "#159e91" },
+          { code: "D", hans: "汉堡炸鸡", hant: "漢堡炸雞", en: "City Burger & Fried Chicken", color: "#e26421" },
+          { code: "E", hans: "香江滋味", hant: "香江滋味", en: "Hong Kong Gourmet", color: "#115466" },
+          { code: "F", hans: "披萨 · 沙拉", hant: "披薩 · 沙律", en: "Pizza & Salad", color: "#3c71c6" },
+          { code: "G", hans: "泰惹味", hant: "泰惹味", en: "Taste of Thai", color: "#835bb8" },
+          { code: "H", hans: "至尊烧味", hant: "至尊燒味", en: "Supreme BBQ", color: "#ad2225" }
         ] },
         { id: "AC2", stalls: [
           { hans: "海南鸡饭", hant: "海南雞飯", en: "Hainanese Chicken Rice" },
@@ -214,7 +236,7 @@
         if (picked) {
           var stall = null;
           CANTEENS.forEach(function (c) { if (c.id === picked.canteen) stall = c.stalls[picked.index]; });
-          result.textContent = t.pickedPrefix + picked.canteen + " · " + stall[lang];
+          result.textContent = t.pickedPrefix + picked.canteen + (stall.code ? " " + stall.code : "") + " · " + stall[lang];
           result.hidden = false;
         } else {
           result.hidden = true;
@@ -225,7 +247,7 @@
           var group = document.createElement("section");
           group.className = "group";
           var head = document.createElement("h2");
-          head.textContent = c.id;
+          head.textContent = c.name ? c.id + " " + c.name[lang] : c.id;
           group.appendChild(head);
           var tiles = document.createElement("div");
           tiles.className = "tiles";
@@ -233,10 +255,20 @@
             var tile = document.createElement("div");
             var isPicked = picked && picked.canteen === c.id && picked.index === i;
             tile.className = "tile" + (s ? "" : " placeholder") + (isPicked ? " picked" : "");
-            tile.textContent = s ? s[lang] : t.placeholder(i);
+            if (s && s.code) {
+              tile.classList.add("stall");
+              tile.style.setProperty("--sign", s.color);
+              if (s.photo) tile.style.setProperty("--photo", 'url("' + s.photo + '")');
+              var caption = document.createElement("span");
+              caption.className = "caption";
+              caption.textContent = s[lang];
+              tile.appendChild(caption);
+            } else {
+              tile.textContent = s ? s[lang] : t.placeholder(i);
+            }
             var letter = document.createElement("span");
             letter.className = "letter";
-            letter.textContent = String.fromCharCode(65 + i);
+            letter.textContent = s && s.code ? s.code : String.fromCharCode(65 + i);
             tile.prepend(letter);
             tiles.appendChild(tile);
           });
